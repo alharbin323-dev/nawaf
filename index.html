@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>NetWatch IP</title>
+
+<style>
+
+body{
+background:#0f172a;
+color:white;
+font-family:Arial;
+padding:20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+gap:15px;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:12px;
+}
+
+.online{
+color:#00ff88;
+font-weight:bold;
+}
+
+.offline{
+color:#ff4444;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>NetWatch IP Dashboard</h1>
+
+<div class="grid" id="devices"></div>
+
+<script>
+
+async function loadDevices(){
+
+  const res = await fetch("/api/devices");
+  const data = await res.json();
+
+  const box = document.getElementById("devices");
+
+  box.innerHTML = "";
+
+  data.forEach(d => {
+
+    box.innerHTML += `
+      <div class="card">
+
+        <h2>${d.hostname}</h2>
+
+        <p>Status:
+          <span class="${d.status}">
+            ${d.status}
+          </span>
+        </p>
+
+        <p>IP: ${d.ip}</p>
+        <p>CPU: ${d.cpu}%</p>
+        <p>RAM: ${d.ram}%</p>
+        <p>Ping: ${d.ping}ms</p>
+        <p>Platform: ${d.platform}</p>
+        <p>Uptime: ${d.uptime}s</p>
+
+      </div>
+    `;
+  });
+}
+
+loadDevices();
+setInterval(loadDevices, 3000);
+
+</script>
+
+</body>
+</html>
